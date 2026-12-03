@@ -359,7 +359,7 @@ export default function GitHubActivity() {
             LIVE TELEMETRY
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-            Live GitHub &amp; Latest Commits
+            Live GitHub 
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 max-w-xl">
             Sincronização em tempo real via GitHub REST API. Transparência contínua de desenvolvimento e pesquisa.
