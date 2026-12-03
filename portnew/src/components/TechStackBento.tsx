@@ -1,24 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { 
-  Brain, 
-  Code2, 
-  Server, 
-  Layers, 
-  Cpu, 
-  Sparkles, 
-  Database, 
-  Terminal, 
-  CheckCircle,
-  Zap
+import {
+  Brain,
+  Code2,
+  Server,
+  Cpu,
+  Database,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Sparkles,
 } from "lucide-react";
 import TiltCard from "./TiltCard";
 
 interface SkillItem {
   name: string;
   category: "ai" | "backend" | "frontend" | "devops";
+  categoryLabel: string;
   level: string;
   accent: "blue" | "pink";
   highlight?: boolean;
@@ -26,35 +27,101 @@ interface SkillItem {
 
 export default function TechStackBento() {
   const [activeTab, setActiveTab] = useState<"all" | "ai" | "backend" | "frontend" | "devops">("all");
+  const [isPaused, setIsPaused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const skills: SkillItem[] = [
     // IA & Dados
-    { name: "LLMs, RAG & Embeddings", category: "ai", level: "Pipelines de IA Generativa", accent: "blue", highlight: true },
-    { name: "LangGraph & LangChain", category: "ai", level: "Agentes & Orquestração", accent: "pink", highlight: true },
-    { name: "PaddleOCR & OCR", category: "ai", level: "Processamento Documental", accent: "blue" },
-    { name: "Scikit-Learn & K-Means", category: "ai", level: "ML Não Supervisionado (PIBIC)", accent: "blue", highlight: true },
-    { name: "spaCy, Pandas & NumPy", category: "ai", level: "PLN & Análise de Dados", accent: "pink" },
+    { name: "LLMs, RAG & Embeddings", category: "ai", categoryLabel: "IA & Dados", level: "Pipelines de IA Generativa", accent: "blue", highlight: true },
+    { name: "LangGraph & LangChain", category: "ai", categoryLabel: "IA & Dados", level: "Agentes & Orquestração", accent: "pink", highlight: true },
+    { name: "PaddleOCR & OCR", category: "ai", categoryLabel: "IA & Dados", level: "Processamento Documental", accent: "blue" },
+    { name: "Scikit-Learn & K-Means", category: "ai", categoryLabel: "IA & Dados", level: "ML Não Supervisionado (PIBIC)", accent: "blue", highlight: true },
+    { name: "spaCy, Pandas & NumPy", category: "ai", categoryLabel: "IA & Dados", level: "PLN & Análise de Dados", accent: "pink" },
 
     // Back-end & Arquitetura
-    { name: "Python & FastAPI", category: "backend", level: "APIs RESTful Assíncronas", accent: "blue", highlight: true },
-    { name: "Node.js", category: "backend", level: "Back-end & APIs", accent: "pink" },
-    { name: "Java & C++", category: "backend", level: "POO & Estruturas de Dados", accent: "blue" },
-    { name: "Clean Architecture & SOLID", category: "backend", level: "TDD & Boas Práticas", accent: "pink", highlight: true },
+    { name: "Python & FastAPI", category: "backend", categoryLabel: "Back-end", level: "APIs RESTful Assíncronas", accent: "blue", highlight: true },
+    { name: "Node.js", category: "backend", categoryLabel: "Back-end", level: "Back-end & APIs", accent: "pink" },
+    { name: "Java & C++", category: "backend", categoryLabel: "Back-end", level: "POO & Estruturas de Dados", accent: "blue" },
+    { name: "Clean Architecture & SOLID", category: "backend", categoryLabel: "Arquitetura", level: "TDD & Boas Práticas", accent: "pink", highlight: true },
 
     // Front-end
-    { name: "TypeScript & JavaScript", category: "frontend", level: "Tipagem Estrita & ES6+", accent: "blue", highlight: true },
-    { name: "React & Next.js", category: "frontend", level: "App Router / Interfaces", accent: "pink", highlight: true },
-    { name: "Angular & Lit", category: "frontend", level: "SPAs & Web Components", accent: "blue" },
-    { name: "HTML5, CSS3 & Tailwind CSS", category: "frontend", level: "Design Responsivo", accent: "pink" },
+    { name: "TypeScript & JavaScript", category: "frontend", categoryLabel: "Front-end", level: "Tipagem Estrita & ES6+", accent: "blue", highlight: true },
+    { name: "React & Next.js", category: "frontend", categoryLabel: "Front-end", level: "App Router / Interfaces", accent: "pink", highlight: true },
+    { name: "Angular & Lit", category: "frontend", categoryLabel: "Front-end", level: "SPAs & Web Components", accent: "blue" },
+    { name: "HTML5, CSS3 & Tailwind CSS", category: "frontend", categoryLabel: "Front-end", level: "Design Responsivo", accent: "pink" },
 
     // Bancos de Dados & DevOps
-    { name: "PostgreSQL (pgvector) & Qdrant", category: "devops", level: "Relacional & Vetorial", accent: "blue", highlight: true },
-    { name: "MySQL & SQLite", category: "devops", level: "Persistência Relacional", accent: "pink" },
-    { name: "Docker & Linux", category: "devops", level: "Containerização & Produção", accent: "blue", highlight: true },
-    { name: "Git & GitHub Actions (CI/CD)", category: "devops", level: "Versionamento & Automação", accent: "pink" },
+    { name: "PostgreSQL (pgvector) & Qdrant", category: "devops", categoryLabel: "Bancos & IA", level: "Relacional & Vetorial", accent: "blue", highlight: true },
+    { name: "MySQL & SQLite", category: "devops", categoryLabel: "Bancos de Dados", level: "Persistência Relacional", accent: "pink" },
+    { name: "Docker & Linux", category: "devops", categoryLabel: "DevOps", level: "Containerização & Produção", accent: "blue", highlight: true },
+    { name: "Git & GitHub Actions (CI/CD)", category: "devops", categoryLabel: "DevOps", level: "Versionamento & Automação", accent: "pink" },
   ];
 
   const filteredSkills = activeTab === "all" ? skills : skills.filter((s) => s.category === activeTab);
+
+  useEffect(() => {
+    setActiveIndex(0);
+    if (carouselRef.current) {
+      carouselRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  }, [activeTab]);
+
+  const scrollByCard = (direction: "prev" | "next") => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const step = Math.max(260, el.clientWidth * 0.65);
+
+    if (direction === "next") {
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 12;
+      if (atEnd) {
+        el.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        el.scrollBy({ left: step, behavior: "smooth" });
+      }
+    } else {
+      const atStart = el.scrollLeft <= 12;
+      if (atStart) {
+        el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+      } else {
+        el.scrollBy({ left: -step, behavior: "smooth" });
+      }
+    }
+  };
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth) {
+      setActiveIndex(0);
+      return;
+    }
+    const progress = el.scrollLeft / (el.scrollWidth - el.clientWidth);
+    const totalDots = Math.max(1, Math.ceil(filteredSkills.length / 3));
+    setActiveIndex(Math.min(totalDots - 1, Math.round(progress * (totalDots - 1))));
+  };
+
+  useEffect(() => {
+    if (isPaused || filteredSkills.length <= 3) return;
+    const timer = setInterval(() => {
+      scrollByCard("next");
+    }, 3600);
+    return () => clearInterval(timer);
+  }, [isPaused, filteredSkills.length, activeTab]);
+
+  const getCategoryIcon = (category: SkillItem["category"]) => {
+    switch (category) {
+      case "ai":
+        return <Brain className="w-3.5 h-3.5" />;
+      case "backend":
+        return <Server className="w-3.5 h-3.5" />;
+      case "frontend":
+        return <Code2 className="w-3.5 h-3.5" />;
+      case "devops":
+        return <Database className="w-3.5 h-3.5" />;
+    }
+  };
+
+  const totalDots = Math.max(1, Math.ceil(filteredSkills.length / 3));
 
   return (
     <section id="skills" className="py-20 px-4 md:px-8 max-w-7xl mx-auto">
@@ -167,33 +234,138 @@ export default function TechStackBento() {
           </div>
         </TiltCard>
 
-        {/* Skill Badges Flow Grid */}
-        <div className="col-span-1 md:col-span-3 lg:col-span-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {filteredSkills.map((skill, index) => (
-            <motion.div
-              key={skill.name}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25, delay: index * 0.02 }}
-              className={`p-3.5 rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all duration-300 group hover:-translate-y-1 ${
-                skill.accent === "blue"
-                  ? "hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-blue-500/10"
-                  : "hover:border-pink-400 dark:hover:border-pink-500 hover:shadow-pink-500/10"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-slate-950 dark:group-hover:text-white">
-                  {skill.name}
-                </span>
-                <span
-                  className={`w-2 h-2 rounded-full transition-transform group-hover:scale-125 ${
-                    skill.accent === "blue" ? "bg-blue-600" : "bg-pink-500"
+        {/* Interactive Skills Carousel */}
+        <div
+          className="col-span-1 md:col-span-3 lg:col-span-4 mt-2 rounded-3xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 p-5 md:p-6 shadow-sm"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
+          {/* Carousel Controls Header */}
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Carrossel de Competências
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">
+                {filteredSkills.length} {filteredSkills.length === 1 ? "item" : "itens"}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsPaused((p) => !p)}
+                aria-label={isPaused ? "Retomar rotação automática" : "Pausar rotação automática"}
+                title={isPaused ? "Retomar carrossel" : "Pausar carrossel"}
+                className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200/70 dark:border-slate-700 transition-colors"
+              >
+                {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollByCard("prev")}
+                aria-label="Habilidades anteriores"
+                className="p-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-blue-400 transition-all active:scale-95"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollByCard("next")}
+                aria-label="Próximas habilidades"
+                className="p-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-pink-600 dark:hover:text-pink-400 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-pink-400 transition-all active:scale-95"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Horizontal Scroll Track */}
+          <div
+            ref={carouselRef}
+            onScroll={handleCarouselScroll}
+            className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {filteredSkills.map((skill, index) => (
+              <motion.div
+                key={skill.name}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: index * 0.02 }}
+                className={`snap-start shrink-0 w-[235px] sm:w-[255px] p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-sm transition-all duration-300 group hover:-translate-y-1 flex flex-col justify-between ${
+                  skill.accent === "blue"
+                    ? "hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-blue-500/10"
+                    : "hover:border-pink-400 dark:hover:border-pink-500 hover:shadow-pink-500/10"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold border ${
+                        skill.accent === "blue"
+                          ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60"
+                          : "bg-pink-50 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 border-pink-200/80 dark:border-pink-800/60"
+                      }`}
+                    >
+                      {getCategoryIcon(skill.category)}
+                      {skill.categoryLabel}
+                    </span>
+
+                    {skill.highlight ? (
+                      <Sparkles
+                        className={`w-3.5 h-3.5 ${
+                          skill.accent === "blue"
+                            ? "text-blue-500 dark:text-blue-400"
+                            : "text-pink-500 dark:text-pink-400"
+                        }`}
+                      />
+                    ) : (
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          skill.accent === "blue" ? "bg-blue-500" : "bg-pink-500"
+                        }`}
+                      />
+                    )}
+                  </div>
+
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
+                    {skill.name}
+                  </h4>
+                </div>
+
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                  {skill.level}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Pagination Dots */}
+          {totalDots > 1 && (
+            <div className="flex items-center justify-center gap-1.5 mt-3">
+              {Array.from({ length: totalDots }).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`Ir para página ${idx + 1} do carrossel`}
+                  onClick={() => {
+                    const el = carouselRef.current;
+                    if (!el) return;
+                    const maxScroll = el.scrollWidth - el.clientWidth;
+                    const target = (idx / (totalDots - 1)) * maxScroll;
+                    el.scrollTo({ left: target, behavior: "smooth" });
+                  }}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    activeIndex === idx
+                      ? "w-6 bg-gradient-to-r from-blue-600 to-pink-500"
+                      : "w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600"
                   }`}
                 />
-              </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">{skill.level}</p>
-            </motion.div>
-          ))}
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
