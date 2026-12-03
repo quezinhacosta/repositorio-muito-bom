@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   GitBranch,
@@ -11,6 +11,7 @@ import {
   Clock,
   BookMarked,
   Users,
+  CalendarDays,
 } from "lucide-react";
 import TiltCard from "./TiltCard";
 
@@ -42,6 +43,12 @@ interface GitHubRepo {
   language: string | null;
   stargazers_count: number;
   pushed_at: string;
+}
+
+interface ContributionDay {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
 }
 
 const GITHUB_USERNAME = "quezinhacosta";
@@ -92,10 +99,44 @@ function formatRelativeOrDate(isoDate: string): string {
   });
 }
 
+function formatDayBr(dateStr: string): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return dateStr;
+  const date = new Date(y, m - 1, d);
+  return date.toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function buildEmptyYearGrid(): ContributionDay[] {
+  const days: ContributionDay[] = [];
+  const today = new Date();
+  for (let i = 364; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const iso = d.toISOString().slice(0, 10);
+    days.push({ date: iso, count: 0, level: 0 });
+  }
+  return days;
+}
+
+function levelFromCount(count: number): 0 | 1 | 2 | 3 | 4 {
+  if (count <= 0) return 0;
+  if (count <= 2) return 1;
+  if (count <= 5) return 2;
+  if (count <= 9) return 3;
+  return 4;
+}
+
 export default function GitHubActivity() {
   const [commits, setCommits] = useState<CommitEvent[]>([]);
   const [profile, setProfile] = useState<GitHubProfile | null>(null);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
+  const [contributions, setContributions] = useState<ContributionDay[]>([]);
+  const [totalContributions, setTotalContributions] = useState<number>(0);
+  const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
   const [loading, setLoading] = useState(true);
   const [isLive, setIsLive] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string>("");
@@ -104,32 +145,49 @@ export default function GitHubActivity() {
     setLoading(true);
     try {
       const headers = { Accept: "application/vnd.github.v3+json" };
-      const [userRes, reposRes, eventsRes] = await Promise.all([
+      const [userRes, reposRes, eventsRes, contribRes] = await Promise.allSettled([
         fetch(`https://api.github.com/users/${GITHUB_USERNAME}`, { headers }),
         fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=4`, { headers }),
-        fetch(`https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=30`, { headers }),
+        fetch(`https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=100`, { headers }),
+        fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`),
       ]);
 
       let liveSuccess = false;
 
-      if (userRes.ok) {
-        const userData: GitHubProfile = await userRes.json();
+      if (userRes.status === "fulfilled" && userRes.value.ok) {
+        const userData: GitHubProfile = await userRes.value.json();
         setProfile(userData);
         liveSuccess = true;
       }
 
       let latestRepos: GitHubRepo[] = [];
-      if (reposRes.ok) {
-        const reposData: GitHubRepo[] = await reposRes.json();
+      if (reposRes.status === "fulfilled" && reposRes.value.ok) {
+        const reposData: GitHubRepo[] = await reposRes.value.json();
         latestRepos = reposData.filter((r) => !r.name.startsWith("."));
         setRepos(latestRepos.slice(0, 3));
         liveSuccess = true;
       }
 
+      // Parse recent events and count commits per day for real-time overlay
+      const recentCountsByDate = new Map<string, number>();
       let mappedEvents: CommitEvent[] = [];
-      if (eventsRes.ok) {
-        const eventsData = await eventsRes.json();
+
+      if (eventsRes.status === "fulfilled" && eventsRes.value.ok) {
+        const eventsData = await eventsRes.value.json();
         if (Array.isArray(eventsData)) {
+          eventsData.forEach((ev: any) => {
+            const dateKey = String(ev.created_at || "").slice(0, 10);
+            if (!dateKey) return;
+            if (ev.type === "PushEvent") {
+              const count = Array.isArray(ev.payload?.commits) && ev.payload.commits.length > 0
+                ? ev.payload.commits.length
+                : 1;
+              recentCountsByDate.set(dateKey, (recentCountsByDate.get(dateKey) || 0) + count);
+            } else if (["CreateEvent", "PullRequestEvent"].includes(ev.type)) {
+              recentCountsByDate.set(dateKey, (recentCountsByDate.get(dateKey) || 0) + 1);
+            }
+          });
+
           mappedEvents = eventsData
             .filter((ev: any) =>
               ["PushEvent", "CreateEvent", "PullRequestEvent"].includes(ev.type)
@@ -191,7 +249,6 @@ export default function GitHubActivity() {
       if (mappedEvents.length > 0) {
         setCommits(mappedEvents);
       } else if (latestRepos.length > 0) {
-        // Fallback to recently pushed repositories if public events feed is empty
         setCommits(
           latestRepos.slice(0, 4).map((repo) => ({
             id: String(repo.id),
@@ -206,9 +263,43 @@ export default function GitHubActivity() {
         setCommits(FALLBACK_COMMITS);
       }
 
+      // Contributions heatmap
+      let days: ContributionDay[] = [];
+      if (contribRes.status === "fulfilled" && contribRes.value.ok) {
+        const contribData = await contribRes.value.json();
+        if (Array.isArray(contribData?.contributions) && contribData.contributions.length > 0) {
+          days = contribData.contributions.map((d: any) => {
+            const overlay = recentCountsByDate.get(d.date) || 0;
+            const count = Math.max(Number(d.count || 0), overlay);
+            return {
+              date: d.date,
+              count,
+              level: overlay > Number(d.count || 0) ? levelFromCount(count) : (d.level ?? levelFromCount(count)),
+            };
+          });
+          liveSuccess = true;
+        }
+      }
+
+      if (days.length === 0) {
+        days = buildEmptyYearGrid().map((d) => {
+          const count = recentCountsByDate.get(d.date) || 0;
+          return {
+            date: d.date,
+            count,
+            level: levelFromCount(count),
+          };
+        });
+      }
+
+      setContributions(days);
+      setTotalContributions(days.reduce((acc, d) => acc + d.count, 0));
       setIsLive(liveSuccess);
     } catch {
       setCommits(FALLBACK_COMMITS);
+      const empty = buildEmptyYearGrid();
+      setContributions(empty);
+      setTotalContributions(0);
       setIsLive(false);
     } finally {
       setLoading(false);
@@ -221,6 +312,43 @@ export default function GitHubActivity() {
   useEffect(() => {
     fetchGithubData();
   }, []);
+
+  // Group contribution days into weeks (columns of 7 days, Sunday -> Saturday)
+  const weeks = useMemo(() => {
+    if (contributions.length === 0) return [];
+    const result: (ContributionDay | null)[][] = [];
+    const firstDate = new Date(`${contributions[0].date}T00:00:00`);
+    const leadingEmpty = Number.isNaN(firstDate.getTime()) ? 0 : firstDate.getDay();
+
+    let currentWeek: (ContributionDay | null)[] = Array(leadingEmpty).fill(null);
+    for (const day of contributions) {
+      currentWeek.push(day);
+      if (currentWeek.length === 7) {
+        result.push(currentWeek);
+        currentWeek = [];
+      }
+    }
+    if (currentWeek.length > 0) {
+      while (currentWeek.length < 7) currentWeek.push(null);
+      result.push(currentWeek);
+    }
+    return result;
+  }, [contributions]);
+
+  const getSquareColorClass = (level: 0 | 1 | 2 | 3 | 4) => {
+    switch (level) {
+      case 0:
+        return "bg-slate-200/75 dark:bg-slate-800/90";
+      case 1:
+        return "bg-emerald-200 dark:bg-emerald-900/80";
+      case 2:
+        return "bg-emerald-400 dark:bg-emerald-700";
+      case 3:
+        return "bg-emerald-500 dark:bg-emerald-500";
+      case 4:
+        return "bg-emerald-600 dark:bg-emerald-400";
+    }
+  };
 
   return (
     <section id="github" className="py-20 px-4 md:px-8 max-w-7xl mx-auto">
@@ -259,6 +387,92 @@ export default function GitHubActivity() {
           </a>
         </div>
       </div>
+
+      {/* Real-Time GitHub Contribution Heatmap Card */}
+      <TiltCard glowColor="blue" className="p-5 md:p-6 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/60">
+              <CalendarDays className="w-4 h-4" />
+            </span>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Mapa de Contribuições em Tempo Real
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {loading
+                  ? "Carregando histórico de commits..."
+                  : `${totalContributions} contribuições registradas nos últimos 12 meses`}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            {hoveredDay ? (
+              <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                <strong>{hoveredDay.count}</strong>{" "}
+                {hoveredDay.count === 1 ? "contribuição" : "contribuições"} em{" "}
+                {formatDayBr(hoveredDay.date)}
+              </span>
+            ) : (
+              <span className="hidden sm:inline text-slate-400 dark:text-slate-500">
+                Passe o mouse nos quadradinhos para ver os detalhes
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="inline-flex gap-[3px] min-w-max">
+            {weeks.map((week, wIdx) => (
+              <div key={wIdx} className="flex flex-col gap-[3px]">
+                {week.map((day, dIdx) =>
+                  day ? (
+                    <button
+                      key={day.date}
+                      type="button"
+                      onMouseEnter={() => setHoveredDay(day)}
+                      onFocus={() => setHoveredDay(day)}
+                      onMouseLeave={() => setHoveredDay(null)}
+                      aria-label={`${day.count} contribuições em ${day.date}`}
+                      className={`w-[11px] h-[11px] sm:w-[12px] sm:h-[12px] rounded-[2.5px] transition-transform hover:scale-125 focus:outline-none focus:ring-1 focus:ring-blue-500 ${getSquareColorClass(
+                        day.level
+                      )}`}
+                    />
+                  ) : (
+                    <span
+                      key={`empty-${wIdx}-${dIdx}`}
+                      className="w-[11px] h-[11px] sm:w-[12px] sm:h-[12px]"
+                    />
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="flex items-center gap-1.5">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                isLive ? "bg-emerald-500 animate-pulse" : "bg-amber-400"
+              }`}
+            />
+            {isLive ? "Conectado ao GitHub (@quezinhacosta)" : "Modo offline"}
+          </span>
+
+          <div className="flex items-center gap-1.5">
+            <span>Menos</span>
+            {([0, 1, 2, 3, 4] as const).map((lvl) => (
+              <span
+                key={lvl}
+                className={`w-2.5 h-2.5 rounded-[2px] ${getSquareColorClass(lvl)}`}
+              />
+            ))}
+            <span>Mais</span>
+          </div>
+        </div>
+      </TiltCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Terminal Live Feed */}
@@ -422,7 +636,7 @@ export default function GitHubActivity() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={profile.avatar_url}
-                    alt={profile.name || "Quezia Costa"}
+                    alt="Quezia Costa"
                     className="w-10 h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-md shrink-0"
                   />
                 ) : (
@@ -432,7 +646,7 @@ export default function GitHubActivity() {
                 )}
                 <div className="min-w-0">
                   <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm truncate">
-                    {profile?.name || "Quezia Costa"}
+                    Quezia Costa
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                     github.com/{GITHUB_USERNAME}
