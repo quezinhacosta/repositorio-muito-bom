@@ -33,29 +33,50 @@ export default function TechStackBento() {
 
   const skills: SkillItem[] = [
     // IA & Dados
-    { name: "LLMs, RAG & Embeddings", category: "ai", categoryLabel: "IA & Dados", level: "Pipelines de IA Generativa", accent: "blue", highlight: true },
-    { name: "LangGraph & LangChain", category: "ai", categoryLabel: "IA & Dados", level: "Agentes & Orquestração", accent: "pink", highlight: true },
-    { name: "PaddleOCR & OCR", category: "ai", categoryLabel: "IA & Dados", level: "Processamento Documental", accent: "blue" },
-    { name: "Scikit-Learn & K-Means", category: "ai", categoryLabel: "IA & Dados", level: "ML Não Supervisionado (PIBIC)", accent: "blue", highlight: true },
-    { name: "spaCy, Pandas & NumPy", category: "ai", categoryLabel: "IA & Dados", level: "PLN & Análise de Dados", accent: "pink" },
+    { name: "LLMs", category: "ai", categoryLabel: "IA & Dados", level: "Modelos de Linguagem Generativa", accent: "blue", highlight: true },
+    { name: "RAG", category: "ai", categoryLabel: "IA & Dados", level: "Geração Aumentada por Recuperação", accent: "pink", highlight: true },
+    { name: "Embeddings", category: "ai", categoryLabel: "IA & Dados", level: "Representação Vetorial Semântica", accent: "blue" },
+    { name: "OCR", category: "ai", categoryLabel: "IA & Dados", level: "Extração Óptica de Documentos", accent: "pink" },
+    { name: "LangGraph", category: "ai", categoryLabel: "IA & Dados", level: "Orquestração de Fluxos com Agentes", accent: "blue", highlight: true },
+    { name: "LangChain", category: "ai", categoryLabel: "IA & Dados", level: "Pipelines e Ferramentas de IA", accent: "pink" },
+    { name: "PaddleOCR", category: "ai", categoryLabel: "IA & Dados", level: "Reconhecimento Textual Multilíngue", accent: "blue" },
+    { name: "Pandas", category: "ai", categoryLabel: "IA & Dados", level: "Manipulação e Análise Tabular", accent: "pink" },
+    { name: "NumPy", category: "ai", categoryLabel: "IA & Dados", level: "Computação Numérica Vetorizada", accent: "blue" },
+    { name: "Scikit-Learn", category: "ai", categoryLabel: "IA & Dados", level: "Aprendizado Supervisionado e Clustering", accent: "pink", highlight: true },
+    { name: "spaCy", category: "ai", categoryLabel: "IA & Dados", level: "Processamento de Linguagem Natural", accent: "blue" },
+    { name: "K-Means", category: "ai", categoryLabel: "IA & Dados", level: "Clusterização Não Supervisionada", accent: "pink" },
 
     // Back-end & Arquitetura
-    { name: "Python & FastAPI", category: "backend", categoryLabel: "Back-end", level: "APIs RESTful Assíncronas", accent: "blue", highlight: true },
-    { name: "Node.js", category: "backend", categoryLabel: "Back-end", level: "Back-end & APIs", accent: "pink" },
-    { name: "Java & C++", category: "backend", categoryLabel: "Back-end", level: "POO & Estruturas de Dados", accent: "blue" },
-    { name: "Clean Architecture & SOLID", category: "backend", categoryLabel: "Arquitetura", level: "TDD & Boas Práticas", accent: "pink", highlight: true },
+    { name: "Python", category: "backend", categoryLabel: "Back-end", level: "APIs, Automação e Ciência de Dados", accent: "blue", highlight: true },
+    { name: "FastAPI", category: "backend", categoryLabel: "Back-end", level: "APIs RESTful Assíncronas", accent: "pink", highlight: true },
+    { name: "Node.js", category: "backend", categoryLabel: "Back-end", level: "Serviços e APIs JavaScript/TS", accent: "blue" },
+    { name: "Java", category: "backend", categoryLabel: "Back-end", level: "Orientação a Objetos e Sistemas", accent: "pink" },
+    { name: "C++", category: "backend", categoryLabel: "Back-end", level: "Estruturas de Dados e Performance", accent: "blue" },
+    { name: "API REST", category: "backend", categoryLabel: "Arquitetura", level: "Design de Contratos e Endpoints", accent: "pink" },
+    { name: "Clean Architecture", category: "backend", categoryLabel: "Arquitetura", level: "Desacoplamento e Manutenibilidade", accent: "blue", highlight: true },
+    { name: "SOLID", category: "backend", categoryLabel: "Arquitetura", level: "Princípios de Design Orientado a Objetos", accent: "pink" },
+    { name: "TDD", category: "backend", categoryLabel: "Arquitetura", level: "Desenvolvimento Guiado por Testes", accent: "blue" },
 
     // Front-end
-    { name: "TypeScript & JavaScript", category: "frontend", categoryLabel: "Front-end", level: "Tipagem Estrita & ES6+", accent: "blue", highlight: true },
-    { name: "React & Next.js", category: "frontend", categoryLabel: "Front-end", level: "App Router / Interfaces", accent: "pink", highlight: true },
-    { name: "Angular & Lit", category: "frontend", categoryLabel: "Front-end", level: "SPAs & Web Components", accent: "blue" },
-    { name: "HTML5, CSS3 & Tailwind CSS", category: "frontend", categoryLabel: "Front-end", level: "Design Responsivo", accent: "pink" },
+    { name: "TypeScript", category: "frontend", categoryLabel: "Front-end", level: "Tipagem Estática e Segurança", accent: "blue", highlight: true },
+    { name: "JavaScript", category: "frontend", categoryLabel: "Front-end", level: "ES6+ e Interatividade Web", accent: "pink" },
+    { name: "React", category: "frontend", categoryLabel: "Front-end", level: "Componentização e Hooks", accent: "blue", highlight: true },
+    { name: "Next.js", category: "frontend", categoryLabel: "Front-end", level: "App Router e Renderização Híbrida", accent: "pink", highlight: true },
+    { name: "Angular", category: "frontend", categoryLabel: "Front-end", level: "Aplicações SPA Corporativas", accent: "blue" },
+    { name: "HTML5", category: "frontend", categoryLabel: "Front-end", level: "Estrutura Semântica e Acessibilidade", accent: "pink" },
+    { name: "CSS3", category: "frontend", categoryLabel: "Front-end", level: "Estilização e Layouts Responsivos", accent: "blue" },
+    { name: "Tailwind CSS", category: "frontend", categoryLabel: "Front-end", level: "Design Systems Utilitários", accent: "pink" },
+    { name: "Lit", category: "frontend", categoryLabel: "Front-end", level: "Web Components Leves", accent: "blue" },
 
     // Bancos de Dados & DevOps
-    { name: "PostgreSQL (pgvector) & Qdrant", category: "devops", categoryLabel: "Bancos & IA", level: "Relacional & Vetorial", accent: "blue", highlight: true },
-    { name: "MySQL & SQLite", category: "devops", categoryLabel: "Bancos de Dados", level: "Persistência Relacional", accent: "pink" },
-    { name: "Docker & Linux", category: "devops", categoryLabel: "DevOps", level: "Containerização & Produção", accent: "blue", highlight: true },
-    { name: "Git & GitHub Actions (CI/CD)", category: "devops", categoryLabel: "DevOps", level: "Versionamento & Automação", accent: "pink" },
+    { name: "PostgreSQL (pgvector)", category: "devops", categoryLabel: "Bancos de Dados", level: "Persistência Relacional e Vetorial", accent: "blue", highlight: true },
+    { name: "MySQL", category: "devops", categoryLabel: "Bancos de Dados", level: "Modelagem e Consultas Relacionais", accent: "pink" },
+    { name: "SQLite", category: "devops", categoryLabel: "Bancos de Dados", level: "Banco Embarcado Leve", accent: "blue" },
+    { name: "Qdrant", category: "devops", categoryLabel: "Bancos Vetoriais", level: "Busca Semântica de Alta Performance", accent: "pink" },
+    { name: "Docker", category: "devops", categoryLabel: "DevOps", level: "Containerização e Produção", accent: "blue", highlight: true },
+    { name: "Git", category: "devops", categoryLabel: "DevOps", level: "Controle de Versão Distribuído", accent: "pink" },
+    { name: "GitHub Actions (CI/CD)", category: "devops", categoryLabel: "DevOps", level: "Integração e Entrega Contínua", accent: "blue" },
+    { name: "Linux", category: "devops", categoryLabel: "DevOps", level: "Ambiente CLI e Servidores", accent: "pink" },
   ];
 
   const filteredSkills = activeTab === "all" ? skills : skills.filter((s) => s.category === activeTab);
