@@ -18,7 +18,7 @@ export default function Footer() {
               Q
             </div>
             <span className="font-bold text-slate-900 dark:text-slate-100 text-sm tracking-tight">
-              Quezia Beatriz da Silva Costa
+              Quezia Costa
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">

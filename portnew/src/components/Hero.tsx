@@ -52,7 +52,7 @@ export default function Hero() {
         </h1>
 
         <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-          Olá! Sou <span className="font-semibold text-slate-900 dark:text-white">Quezia Beatriz da Silva Costa</span>. Graduanda em Ciência da Computação (6º período, UNICAP), estagiária no <strong className="text-blue-600 dark:text-blue-400 font-medium">Centro de Inteligência Artificial (CIA)</strong> e pesquisadora <strong className="text-pink-600 dark:text-pink-400 font-medium">PIBIC</strong>, desenvolvendo aplicações web escaláveis, APIs RESTful e pipelines com LLMs, RAG e OCR.
+          Olá! Sou <span className="font-semibold text-slate-900 dark:text-white">Quezia Costa</span>. Graduanda em Ciência da Computação (6º período, UNICAP), estagiária no <strong className="text-blue-600 dark:text-blue-400 font-medium">Centro de Inteligência Artificial (CIA)</strong> e pesquisadora <strong className="text-pink-600 dark:text-pink-400 font-medium">PIBIC</strong>, desenvolvendo aplicações web escaláveis, APIs RESTful e pipelines com LLMs, RAG e OCR.
         </p>
 
         {/* Action CTAs */}
