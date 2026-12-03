@@ -7,10 +7,9 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 export const metadata: Metadata = {
   title: "Quezia Costa | Desenvolvedora Full-Stack & Engenharia de IA",
   description:
-    "Portfólio de Quezia Beatriz da Silva Costa — Desenvolvedora Full-Stack Júnior, Estagiária no Centro de Inteligência Artificial da UNICAP e Pesquisadora PIBIC.",
+    "Portfólio de Quezia Costa — Desenvolvedora Full-Stack Júnior, Estagiária no Centro de Inteligência Artificial da UNICAP e Pesquisadora PIBIC.",
   keywords: [
     "Quezia Costa",
-    "Quezia Beatriz da Silva Costa",
     "Desenvolvedora Full-Stack",
     "Inteligência Artificial",
     "Machine Learning",
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
     "Python",
     "FastAPI",
   ],
-  authors: [{ name: "Quezia Beatriz da Silva Costa" }],
+  authors: [{ name: "Quezia Costa" }],
 };
 
 export default function RootLayout({
