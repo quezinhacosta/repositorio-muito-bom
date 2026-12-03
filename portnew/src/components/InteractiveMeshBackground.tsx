@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useTheme } from "./ThemeProvider";
 
 export default function InteractiveMeshBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { theme } = useTheme();
+  const isDarkRef = useRef(theme === "dark");
+
+  useEffect(() => {
+    isDarkRef.current = theme === "dark";
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -92,8 +99,10 @@ export default function InteractiveMeshBackground() {
       mouse.x += (mouse.targetX - mouse.x) * 0.04;
       mouse.y += (mouse.targetY - mouse.y) * 0.04;
 
-      // Clear with base off-white
-      ctx.fillStyle = "#F8F9FA";
+      const isDark = isDarkRef.current;
+
+      // Clear with theme base background
+      ctx.fillStyle = isDark ? "#090D16" : "#F8F9FA";
       ctx.fillRect(0, 0, width, height);
 
       // Render flowing orbs
@@ -118,7 +127,7 @@ export default function InteractiveMeshBackground() {
           orb.radius
         );
         gradient.addColorStop(0, orb.color);
-        gradient.addColorStop(1, "rgba(248, 249, 250, 0)");
+        gradient.addColorStop(1, isDark ? "rgba(9, 13, 22, 0)" : "rgba(248, 249, 250, 0)");
 
         ctx.fillStyle = gradient;
         ctx.beginPath();
@@ -135,9 +144,9 @@ export default function InteractiveMeshBackground() {
         mouse.y,
         320
       );
-      mouseGlow.addColorStop(0, "rgba(37, 99, 235, 0.045)");
-      mouseGlow.addColorStop(0.5, "rgba(236, 72, 153, 0.03)");
-      mouseGlow.addColorStop(1, "rgba(248, 249, 250, 0)");
+      mouseGlow.addColorStop(0, isDark ? "rgba(59, 130, 246, 0.08)" : "rgba(37, 99, 235, 0.045)");
+      mouseGlow.addColorStop(0.5, isDark ? "rgba(236, 72, 153, 0.05)" : "rgba(236, 72, 153, 0.03)");
+      mouseGlow.addColorStop(1, isDark ? "rgba(9, 13, 22, 0)" : "rgba(248, 249, 250, 0)");
 
       ctx.fillStyle = mouseGlow;
       ctx.beginPath();
@@ -146,15 +155,17 @@ export default function InteractiveMeshBackground() {
 
       // Subtle architectural dot grid (Material / TeamCamp aesthetic)
       const dotSpacing = 36;
-      ctx.fillStyle = "rgba(100, 116, 139, 0.08)";
+      const baseDotColor = isDark ? "rgba(148, 163, 184, 0.1)" : "rgba(100, 116, 139, 0.08)";
+      ctx.fillStyle = baseDotColor;
       for (let x = 18; x < width; x += dotSpacing) {
         for (let y = 18; y < height; y += dotSpacing) {
           // Slight proximity amplification near mouse
           const dist = Math.hypot(x - mouse.x, y - mouse.y);
           if (dist < 180) {
-            ctx.fillStyle = `rgba(37, 99, 235, ${0.18 * (1 - dist / 180)})`;
+            const alpha = (isDark ? 0.3 : 0.18) * (1 - dist / 180);
+            ctx.fillStyle = `rgba(59, 130, 246, ${alpha})`;
             ctx.fillRect(x - 0.75, y - 0.75, 1.8, 1.8);
-            ctx.fillStyle = "rgba(100, 116, 139, 0.08)";
+            ctx.fillStyle = baseDotColor;
           } else {
             ctx.fillRect(x - 0.5, y - 0.5, 1, 1);
           }
