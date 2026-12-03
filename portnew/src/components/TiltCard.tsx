@@ -86,7 +86,7 @@ export default function TiltCard({
         damping: 20,
         mass: 0.6,
       }}
-      className={`relative bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.06),0_4px_6px_-2px_rgba(0,0,0,0.02)] transition-shadow duration-300 hover:shadow-[0_20px_40px_-15px_rgba(37,99,235,0.12),0_10px_20px_-10px_rgba(236,72,153,0.08)] overflow-hidden ${className}`}
+      className={`relative bg-white dark:bg-slate-900/85 dark:backdrop-blur-md rounded-2xl md:rounded-3xl border border-slate-200/80 dark:border-slate-800/90 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.06),0_4px_6px_-2px_rgba(0,0,0,0.02)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] transition-shadow duration-300 hover:shadow-[0_20px_40px_-15px_rgba(37,99,235,0.12),0_10px_20px_-10px_rgba(236,72,153,0.08)] dark:hover:shadow-[0_20px_40px_-15px_rgba(59,130,246,0.22),0_10px_20px_-10px_rgba(236,72,153,0.15)] overflow-hidden ${className}`}
     >
       {/* Glare/Glow light reflection */}
       <div
